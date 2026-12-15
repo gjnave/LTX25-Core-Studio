@@ -387,29 +387,27 @@ body, .gradio-container { background: #071020 !important; color: #e9f1ff !import
 
 import base64,sys,json,hashlib
 CSS += '\n.ggf3{background:linear-gradient(135deg,#0b1220,#172554);border:1px solid #334a6b;border-radius:18px;display:grid;grid-template-columns:1.4fr 1fr auto;gap:20px;align-items:center;padding:25px 28px;color:#dbeafe}\n.ggf3 small,.ggf3 h1,.ggf3 span{color:#f5b942!important;font-weight:800}.ggf3 small{letter-spacing:.14em}.ggf3 h1{font-size:clamp(28px,4vw,44px);margin:.15em 0}.ggf3 p{color:#dbeafe!important;margin-bottom:.7em}\n.ggf3 strong{text-align:center;color:#f4f7fc!important;font-size:1.6rem;line-height:1.25}.ggf3 img{width:120px;aspect-ratio:1;object-fit:contain}.ggf3 a{color:#9dcbff!important;text-decoration:underline;margin-right:12px;display:inline-block}.ggf3 a:focus-visible{outline:2px solid #f5b942}\n@media(max-width:900px){.ggf3{grid-template-columns:1fr auto}.ggf3 img{grid-area:1/2;width:96px}.ggf3 strong{grid-column:1/-1}}\n@media(max-width:680px){.ggf3{padding:18px;gap:12px}.ggf3>div{grid-column:1/-1}.ggf3 img{grid-area:2/2;width:72px}.ggf3 strong{grid-column:1;font-size:1.25rem}}\n'
-def get_models(token):
+def get_models(token,progress=gr.Progress()):
     from huggingface_hub import hf_hub_download
     if not WORKER.lock.acquire(blocking=False):
-        yield 'Finish generation first.', ''
-        return
+        return 'Finish generation first.', ''
     try:
         WORKER.stop()
         for item in json.loads(Path(__file__).with_name('models.json').read_bytes()):
             path=MODEL_ROOT/item['path']
             if not path.exists():
-                yield 'Downloading '+path.name, ''
+                progress(0,desc='Downloading '+path.name)
                 hf_hub_download(item['repo'], item['filename'], revision=item['revision'],
                                 local_dir=MODEL_ROOT, token=(token or '').strip() or None)
-            yield 'Verifying '+path.name, ''
+            progress(0,desc='Verifying '+path.name)
             h=hashlib.sha256()
             with path.open('rb') as stream:
                 for block in iter(lambda:stream.read(4*1024**2),b''):h.update(block)
             if h.hexdigest()!=item['sha256']:
-                yield 'Checksum failed. The file was preserved for inspection. '+path.name, ''
-                return
-        yield model_status(), ''
+                return 'Checksum failed. The file was preserved for inspection. '+path.name, ''
+        return model_status(), ''
     except Exception as exc:
-        yield 'Check LTX-2.5 access, your network and disk space. Retry to resume. '+type(exc).__name__, ''
+        return 'Check LTX-2.5 access, your network and disk space. Retry to resume. '+type(exc).__name__, ''
     finally:
         WORKER.lock.release()
 

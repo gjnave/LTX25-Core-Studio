@@ -385,17 +385,44 @@ body, .gradio-container { background: #071020 !important; color: #e9f1ff !import
 """
 
 
+import base64,sys,json,hashlib
+CSS += '\n.ggf3{background:linear-gradient(135deg,#0b1220,#172554);border:1px solid #334a6b;border-radius:18px;display:grid;grid-template-columns:1.4fr 1fr auto;gap:20px;align-items:center;padding:25px 28px;color:#dbeafe}\n.ggf3 small,.ggf3 h1,.ggf3 span{color:#f5b942!important;font-weight:800}.ggf3 small{letter-spacing:.14em}.ggf3 h1{font-size:clamp(28px,4vw,44px);margin:.15em 0}.ggf3 p{color:#dbeafe!important;margin-bottom:.7em}\n.ggf3 strong{text-align:center;color:#f4f7fc!important;font-size:1.6rem;line-height:1.25}.ggf3 img{width:120px;aspect-ratio:1;object-fit:contain}.ggf3 a{color:#9dcbff!important;text-decoration:underline;margin-right:12px;display:inline-block}.ggf3 a:focus-visible{outline:2px solid #f5b942}\n@media(max-width:900px){.ggf3{grid-template-columns:1fr auto}.ggf3 img{grid-area:1/2;width:96px}.ggf3 strong{grid-column:1/-1}}\n@media(max-width:680px){.ggf3{padding:18px;gap:12px}.ggf3>div{grid-column:1/-1}.ggf3 img{grid-area:2/2;width:72px}.ggf3 strong{grid-column:1;font-size:1.25rem}}\n'
+def get_models(token):
+    from huggingface_hub import hf_hub_download
+    if not WORKER.lock.acquire(blocking=False):
+        yield 'Finish generation first.', ''
+        return
+    try:
+        WORKER.stop()
+        for item in json.loads(Path(__file__).with_name('models.json').read_bytes()):
+            path=MODEL_ROOT/item['path']
+            if not path.exists():
+                yield 'Downloading '+path.name, ''
+                hf_hub_download(item['repo'], item['filename'], revision=item['revision'],
+                                local_dir=MODEL_ROOT, token=(token or '').strip() or None)
+            yield 'Verifying '+path.name, ''
+            h=hashlib.sha256()
+            with path.open('rb') as stream:
+                for block in iter(lambda:stream.read(4*1024**2),b''):h.update(block)
+            if h.hexdigest()!=item['sha256']:
+                yield 'Checksum failed. The file was preserved for inspection. '+path.name, ''
+                return
+        yield model_status(), ''
+    except Exception as exc:
+        yield 'Check LTX-2.5 access, your network and disk space. Retry to resume. '+type(exc).__name__, ''
+    finally:
+        WORKER.lock.release()
+
 def build_demo(public_preview=False):
     install_upload_disconnect_handling()
     with gr.Blocks(title=f"Get Going Fast · {TITLE}") as demo:
-        gr.HTML(f"""
-        <div class="ggf-hero">
-          <div class="ggf-kicker">GET GOING FAST · LOCAL AI</div>
-          <div class="ggf-title">{TITLE}</div>
-          <div class="ggf-sub">Bring a person or character to life with your photo and voice.</div>
-          <div class="ggf-links"><a href="https://getgoingfast.pro" target="_blank">GetGoingFast.pro ↗</a>
-          <a href="https://youtube.com/@theaihobbyguy" target="_blank">TheAIHobbyGuy on YouTube ↗</a></div>
-        </div>""")
+        logo=base64.b64encode(Path(__file__).with_name("ggf-brain-logo.png").read_bytes()).decode()
+        gr.HTML(f"""<header class="ggf3"><div><small>GET GOING FAST · LOCAL AI</small>
+            <h1>LTX Spokesman</h1><p>Create a talking avatar from a photo and a voice.</p>
+            <a href="https://getgoingfast.pro/tools/spokesman/" target="_blank" rel="noopener">GetGoingFast.pro ↗</a>
+            <a href="https://youtube.com/@TheAIHobbyGuy" target="_blank" rel="noopener">TheAIHobbyGuy ↗</a></div>
+            <strong>Your Time Is Limited.<br><span>Get Going Fast.</span></strong>
+            <img src="data:image/png;base64,{logo}" alt="Get Going Fast brain logo"></header>""")
         if public_preview:
             gr.Markdown("**Temporary public preview:** no login is required. Do not upload private media to this shared test link.")
         with gr.Tabs(selected="lip-sync", elem_id="studio-tabs") as tabs:
@@ -520,6 +547,11 @@ def build_demo(public_preview=False):
                 lora_upload = gr.File(label="Upload LoRA", file_types=[".safetensors"], type="filepath")
                 lora_note = gr.Markdown("")
                 gr.Button("Import and select LoRA").click(import_lora, lora_upload, [lora_name, lora_note], concurrency_limit=1)
+            with gr.Accordion("Models",open=True):
+                gr.Markdown("Request [LTX-2.5 access](https://huggingface.co/Lightricks/LTX-2.5) first. The five model files total about 40 GB.")
+                access_token=gr.Textbox(label="Hugging Face read token if needed",type="password")
+                model_result=gr.Textbox(label="Installation",interactive=False)
+                gr.Button("Download and verify models").click(get_models,access_token,[model_result,access_token],api_name=False)
             with gr.Accordion("Generation details and GPU memory", open=False):
                 details = gr.Textbox(label="Last saved file and timing", lines=3, interactive=False)
                 status = gr.Textbox(label="Model status", value=model_status, lines=7, interactive=False)
@@ -567,11 +599,11 @@ if __name__ == "__main__":
     settings = read_settings()
     ACTIVE_MODE = settings["mode"]
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
-    port = int(os.environ.get("GRADIO_SERVER_PORT") or "7861")
+    port = int(sys.argv[sys.argv.index("--port")+1]) if "--port" in sys.argv else int(os.environ.get("GRADIO_SERVER_PORT") or "7861")
     auth = None if ACTIVE_MODE == "local" or not settings["digest"] else lambda username, password: verify_login(username, password, settings)
     local_demo, remote_demo, local_url, remote_url = launch_access_servers(
         lambda: build_demo().queue(), mode=ACTIVE_MODE, preferred_port=port,
-        inbrowser=True, auth=auth, show_error=True,
+        inbrowser="--no-browser" not in sys.argv, auth=auth, show_error=True,
         prevent_thread_lock=True, css=CSS, theme=gr.themes.Base(),
         allowed_paths=[str(OUTPUT_ROOT.resolve())],
     )

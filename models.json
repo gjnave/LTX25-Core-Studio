@@ -1,0 +1,42 @@
+[
+  {
+    "repo": "Lightricks/LTX-2.5",
+    "revision": "69ecadd4932572caf956135d41cbcdbd697aa442",
+    "filename": "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+    "path": "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+    "size": 21504034224,
+    "sha256": "c4279eeff115cbeaca494bd2183e7d768c38fe85a184dc6afbb7159157c44334"
+  },
+  {
+    "repo": "Lightricks/LTX-2.5",
+    "revision": "69ecadd4932572caf956135d41cbcdbd697aa442",
+    "filename": "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+    "path": "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+    "size": 15372969374,
+    "sha256": "6ce688a0aa98a5fa36a9f1e6c3f42152a498cc2b53ee8c15674c64244f91487f"
+  },
+  {
+    "repo": "Lightricks/LTX-2.5",
+    "revision": "69ecadd4932572caf956135d41cbcdbd697aa442",
+    "filename": "vae/ltx-2.5-video-vae-bf16.safetensors",
+    "path": "vae/ltx-2.5-video-vae-bf16.safetensors",
+    "size": 1472223346,
+    "sha256": "847e14ca7f3355debca0cea4eaa24ac0fbcdf0061da054ac89ca638a869ddba3"
+  },
+  {
+    "repo": "Lightricks/LTX-2.5",
+    "revision": "69ecadd4932572caf956135d41cbcdbd697aa442",
+    "filename": "vae/ltx-2.5-audio-vae-bf16.safetensors",
+    "path": "vae/ltx-2.5-audio-vae-bf16.safetensors",
+    "size": 364866540,
+    "sha256": "c52733d37f6a7fb7949c3dc0fb468c6cb2169e4d836983a73babb9f0d54837a5"
+  },
+  {
+    "repo": "Lightricks/LTX-2.5",
+    "revision": "69ecadd4932572caf956135d41cbcdbd697aa442",
+    "filename": "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+    "path": "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+    "size": 995778752,
+    "sha256": "eb5a71fe4068ee87ccdb1c3aa635e547ca76bd2d30ae20ae889f2c325c0677e8"
+  }
+]

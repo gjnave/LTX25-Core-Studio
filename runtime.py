@@ -23,7 +23,7 @@ OUTPUT_ROOT = HERE / "outputs"
 def model_status() -> str:
     missing = missing_files(MODEL_ROOT)
     if missing:
-        return "Missing model files (run the installer):\n" + "\n".join(
+        return "Missing model files (open Settings and download models):\n" + "\n".join(
             str(path.relative_to(HERE)) for path in missing
         )
     return "All five required model files are present."

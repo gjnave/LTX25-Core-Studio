@@ -11,3 +11,5 @@ logs/
 /installer-cache/
 /app-backups/
 /installer.bat
+
+/run.bat

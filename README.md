@@ -1,4 +1,4 @@
-![LTX Spokesman — Give your avatar a voice](spokesman.png)
+[![LTX Spokesman — Give your avatar a voice](spokesman.png)](https://getgoingfast.pro/tools/spokesman/)
 
 # LTX Spokesman — talking avatars powered by LTX 2.5
 
@@ -55,7 +55,7 @@ Use Windows 64-bit, a current NVIDIA driver supporting CUDA 13, [Git for Windows
    .venv\Scripts\hf.exe download Lightricks/LTX-2.5 latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors --local-dir models
    ```
 
-4. Run `.venv\Scripts\python.exe -c "from model_config import missing_files; from pathlib import Path; assert not missing_files(Path('models'))"`, then double-click `run.bat` or run `.venv\Scripts\python.exe app.py`. The separate member installer automates these steps; its BAT file is not published in this source repository.
+4. Run `.venv\Scripts\python.exe -c "from model_config import missing_files; from pathlib import Path; assert not missing_files(Path('models'))"`, then run `.venv\Scripts\python.exe app.py`. The separate member installer automates these steps; its BAT file is not published in this source repository.
 
 The model weights are **not** bundled with the app source. The installer
 downloads them into `LTX25-Core-Studio\models`. Saved MP4 files and the
@@ -123,7 +123,7 @@ downloaded models untouched. Start with Fast size and no detail pass.
 The app starts on this computer only. To make it reachable on the local network
 or through a temporary public Gradio link, use the **Settings** tab. Choose an
 access mode and provide a username and password of at least 12 characters.
-Save, close the server, then relaunch `run.bat`; network changes do not apply
+Save, close the server, then relaunch the Python app; network changes do not apply
 to the running process. The password is kept in `network_settings.json` as a
 salted hash and is never included in the installer ZIP. Anyone with this login
 can generate videos and change Settings, so do not share it broadly. Switch
